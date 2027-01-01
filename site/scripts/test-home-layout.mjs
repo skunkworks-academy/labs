@@ -25,6 +25,11 @@ try {
     await metrics.first().waitFor();
     assert.equal(await metrics.nth(0).innerText(), String(approved.length));
     assert.equal(await metrics.nth(1).innerText(), String(tracks.size));
+    const pathway = page.getByRole('navigation',{name:'Academy learning and lab tracks'});
+    await pathway.waitFor();
+    assert.equal(await pathway.getByRole('link',{name:'Course catalogue'}).getAttribute('href'), 'https://catalog.skunkworksacademy.com/');
+    assert.equal(await page.locator('.hero-actions').getByRole('link',{name:'Learner sign in'}).getAttribute('href'), 'https://portal.skunkworksacademy.com/');
+    assert.equal(await page.locator('.hero-actions').getByRole('link',{name:'Explore courses'}).getAttribute('href'), 'https://catalog.skunkworksacademy.com/');
     for (const theme of ['light','dark']) {
       // Presentation only: do not persist preference or learner data.
       await page.evaluate(t => document.documentElement.dataset.theme=t, theme);
@@ -39,6 +44,10 @@ try {
       });
       assert.ok(result.left>=-1 && result.right<=width+1, 'Hero protrudes from viewport: '+JSON.stringify(result));
       assert.ok(result.scroll<=result.viewport+1, 'Page horizontal overflow: '+JSON.stringify(result));
+      for (const link of await pathway.getByRole('link').all()) {
+        const bounds = await link.boundingBox();
+        assert.ok(bounds && bounds.height >= 44 && bounds.x >= -1 && bounds.x+bounds.width <= width+1, 'Pathway link exceeds viewport or is too small');
+      }
       assert.ok(ratio(result.heading,result.background)>=4.5, 'Hero heading contrast below 4.5:1');
       assert.ok(ratio(result.paragraph,result.background)>=4.5, 'Hero copy contrast below 4.5:1');
       console.log(`${width}px ${theme}: ${result.scroll}px scroll width; heading ${ratio(result.heading,result.background).toFixed(2)}:1; copy ${ratio(result.paragraph,result.background).toFixed(2)}:1`);

@@ -375,3 +375,20 @@
   .catalog-lab-card { transition: none; }
   .catalog-lab-card:hover { transform: none; }
 }
+
+/* Consistent Academy catalogue cards and reachable touch targets. */
+.catalog-lab-card { border-radius: 1.25rem; }
+.catalog-source-link, .catalog-card-actions a {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 999px;
+  padding: .55rem .8rem;
+}
+.catalog-card-actions a:not(.catalog-primary-action) {
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+.catalog-track { color: #a33711; }
+[data-theme='dark'] .catalog-track { color: var(--ifm-color-primary); }

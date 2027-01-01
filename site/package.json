@@ -8,9 +8,10 @@
     "start": "docusaurus start",
     "validate:security": "node scripts/validate-security-tools.mjs",
     "build": "docusaurus build",
-    "build:deploy": "npm run validate:security && npm run build && node scripts/overlay-legacy.mjs",
+    "build:deploy": "npm run validate:security && npm run validate:catalog-metrics && npm run build && node scripts/overlay-legacy.mjs",
     "serve": "docusaurus serve",
-    "clear": "docusaurus clear"
+    "clear": "docusaurus clear",
+    "validate:catalog-metrics": "node scripts/test-catalog-metrics.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

@@ -107,6 +107,21 @@ jobs:
             exit 1
           fi
 
+      - name: Check Labs homepage layout and colour contrast (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.65.2
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4179 --bind 127.0.0.1 --directory build >/tmp/labs-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4179/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/test-home-layout.mjs
+
       - name: Verify custom domain artifact
         run: |
           test -f build/CNAME

@@ -1,10 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import './AvailableLabs.css';
-
-function normalise(value) {
-  return String(value || '').trim().toLowerCase();
-}
+import {availableLabs, catalogueMetrics, normalise} from './catalogMetrics.mjs';
 
 function safeHref(value) {
   if (!value) return 'https://portal.skunkworksacademy.com/';
@@ -91,10 +88,7 @@ export default function AvailableLabs() {
         if (!response.ok) throw new Error(`Catalogue request failed (${response.status})`);
 
         const data = await response.json();
-        if (!Array.isArray(data)) throw new Error('catalog/labs.json must contain a JSON array');
-
-        const available = data.filter((lab) => normalise(lab.status) === 'available');
-        setLabs(available);
+        setLabs(availableLabs(data));
         setState('ready');
       } catch (error) {
         if (error.name === 'AbortError') return;
@@ -107,15 +101,12 @@ export default function AvailableLabs() {
     return () => controller.abort();
   }, [catalogUrl]);
 
-  const tracks = useMemo(
-    () => [...new Set(labs.map((lab) => lab.track).filter(Boolean))].sort(),
-    [labs],
-  );
+  const {tracks, totalMinutes} = useMemo(() => catalogueMetrics(labs), [labs]);
 
   const visibleLabs = useMemo(() => {
     const needle = normalise(query);
     return labs.filter((lab) => {
-      const matchesTrack = !track || lab.track === track;
+      const matchesTrack = !track || normalise(lab.track) === normalise(track);
       const haystack = [
         lab.id,
         lab.title,
@@ -129,11 +120,6 @@ export default function AvailableLabs() {
       return matchesTrack && matchesQuery;
     });
   }, [labs, query, track]);
-
-  const totalMinutes = useMemo(
-    () => labs.reduce((sum, lab) => sum + Number(lab.durationMinutes || 0), 0),
-    [labs],
-  );
 
   if (state === 'loading') {
     return (
@@ -157,10 +143,10 @@ export default function AvailableLabs() {
     <section className="dynamic-catalog" aria-labelledby="available-labs-heading">
       <div className="catalog-heading-row">
         <div>
-          <p className="catalog-kicker">Live catalogue · JSON-backed</p>
+          <p className="catalog-kicker">Practical learning catalogue</p>
           <h2 id="available-labs-heading">Available labs</h2>
           <p>
-            These cards are generated directly from <code>catalog/labs.json</code>. Publishing a lab as <code>available</code> updates this catalogue automatically on the next page load.
+            Browse approved guide and browser-lab entries. Availability here does not indicate a reserved or provisioned managed lab session.
           </p>
         </div>
         <a className="catalog-source-link" href="https://github.com/skunkworks-academy/labs/blob/main/catalog/labs.json" target="_blank" rel="noopener noreferrer">

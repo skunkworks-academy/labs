@@ -43,21 +43,25 @@ h3 {
 }
 
 .hero-api {
-  margin: -1rem calc(50% - 50vw) 3rem;
-  padding: clamp(4rem, 8vw, 7rem) max(1.5rem, calc((100vw - 1180px) / 2));
-  color: white;
-  background:
-    radial-gradient(circle at 80% 20%, rgba(30, 107, 208, 0.55), transparent 28rem),
-    linear-gradient(120deg, #03033a 0%, #091758 62%, #164b98 100%);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 3rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  --labs-hero-surface: var(--sk-group-ink-navy, var(--skw-ink));
+  --labs-on-hero: var(--sk-group-white, #fff);
+  color: var(--labs-on-hero);
+  background: var(--labs-hero-surface);
 }
 
 .hero-api h1 {
   max-width: 900px;
   margin: 0;
   color: white;
-  font-size: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(2rem, 5vw, 3.5rem);
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
 }
 
 .hero-api p {
@@ -205,6 +209,92 @@ h3 {
 @media (max-width: 640px) {
   .lab-grid,
   .lab-meta { grid-template-columns: 1fr; }
-  .hero-api { padding-top: 3.5rem; }
-  .hero-actions a { width: 100%; }
+  .hero-api { padding: 1.5rem; }
+  .hero-actions a { width: 100%; max-width: 100%; }
+}
+
+/* Preserve on-dark colour pairing against the externally loaded Academy
+   theme's generic heading/link rules. Scope to the Labs hero only. */
+html body .hero-api,
+html body .hero-api h1,
+html body .hero-api p,
+html body .hero-api .eyebrow,
+html body .hero-api .hero-actions a {
+  color: var(--labs-on-hero) !important;
+}
+html body .hero-api .hero-actions a {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html body .hero-api .hero-actions a:first-child {
+  background: var(--sk-group-skunk-blue, var(--skw-blue));
+}
+html body .hero-api .hero-actions a:focus-visible {
+  outline: 3px solid var(--labs-on-hero);
+  outline-offset: 3px;
+}
+.lab-card, .lab-meta > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-theme='dark'] .lab-card code { color: var(--ifm-color-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .lab-card { transition: none; }
+  .lab-card:hover { transform: none; }
+}
+
+/* Match the Academy course catalogue without replacing the canonical shell. */
+.hero-api {
+  background-color: var(--labs-hero-surface);
+  background-image: radial-gradient(circle at 12% 8%, rgba(30,107,208,.22), transparent 28rem),
+                    radial-gradient(circle at 92% 20%, rgba(242,66,8,.08), transparent 24rem);
+  margin-bottom: 1.25rem;
+}
+.hero-api h1 {
+  font-size: clamp(2rem, 5.5vw, 4.5rem);
+  letter-spacing: -.055em;
+}
+html body .hero-api .hero-actions a {
+  border-radius: 999px;
+  min-height: 48px;
+}
+.labs-pathway {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0 0 2rem;
+  padding: .75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 1rem;
+  background: var(--ifm-background-surface-color);
+}
+.labs-pathway a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: .55rem .9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  color: var(--ifm-font-color-base);
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.labs-pathway a:hover { border-color: var(--ifm-color-primary); }
+.labs-pathway a:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .labs-pathway { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-actions a { transition: none; }
 }
